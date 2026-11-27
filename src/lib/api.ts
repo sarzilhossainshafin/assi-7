@@ -4,6 +4,7 @@ import type { Product, Category } from "@/types/product.type";
 const API_URL = "https://openapi.programming-hero.com/api/bazardor";
 
 
+
 function getArray(data: unknown): unknown[] {
   if (Array.isArray(data)) {
     return data;
@@ -11,6 +12,11 @@ function getArray(data: unknown): unknown[] {
 
   if (data && typeof data === "object") {
     const response = data as Record<string, unknown>;
+
+    // Programming Hero API response: { value: [...], Count: 8 }
+    if (Array.isArray(response.value)) {
+      return response.value;
+    }
 
     if (Array.isArray(response.data)) {
       return response.data;
@@ -27,6 +33,10 @@ function getArray(data: unknown): unknown[] {
     if (response.data && typeof response.data === "object") {
       const nested = response.data as Record<string, unknown>;
 
+      if (Array.isArray(nested.value)) {
+        return nested.value;
+      }
+
       if (Array.isArray(nested.products)) {
         return nested.products;
       }
@@ -39,6 +49,7 @@ function getArray(data: unknown): unknown[] {
 
   return [];
 }
+
 async function fetchAPI(endpoint: string): Promise<unknown> {
   const response = await fetch(`${API_URL}${endpoint}`, {
     next: { revalidate: 30 }, 

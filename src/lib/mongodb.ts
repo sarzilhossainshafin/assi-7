@@ -1,18 +1,19 @@
+
 import { MongoClient } from "mongodb";
 
 const uri = process.env.DATABASE_URL;
 
 if (!uri) {
-  throw new Error("DATABASE_URL environment variable পাওয়া যায়নি");
+  throw new Error("Please add DATABASE_URL to environment variables");
 }
 
-type MongoGlobal = typeof globalThis & {
+const options = {};
+
+const globalForMongo = globalThis as typeof globalThis & {
   _mongoClient?: MongoClient;
 };
 
-const globalForMongo = globalThis as MongoGlobal;
-
 export const client =
-  globalForMongo._mongoClient ?? new MongoClient(uri);
+  globalForMongo._mongoClient ?? new MongoClient(uri, options);
 
 globalForMongo._mongoClient = client;
